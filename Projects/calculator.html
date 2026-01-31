@@ -1,0 +1,225 @@
+<!DOCTYPE HTML>
+<!-- This is the simple version of web base calculator-->
+<!-- it only calculate 1 by 1  number without priority like in mathematics-->
+<!-- update 1: override the result by click any number-->
+<!-- update 2: throw exception when missing values or div by 0-->
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Calculator</title>
+
+    <style>
+        /* background*/
+        body {
+            background-color: #D1D1D1;
+
+        }
+
+        /*Calculator's buttons config*/
+        .calculator_grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            width: 400px;
+            margin: auto;
+        }
+
+        .calculator_button {
+            box-shadow: 0 4px #999;
+            padding: 20px;
+            background-color: #E0E0E0;
+            border-color: black;
+            border-radius: 8px;
+            border-width: 5px;
+
+            font-family: sans-serif;
+            font-size: 1.2rem;
+            color: #333333;
+
+            justify-content: center;
+            align-content: center;
+
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .calculator_button:button_click {
+            box-shadow: 0 2px #666;
+            transform: translateY(2px);
+            background-color: white;
+        }
+
+        /*Calculator's screen*/
+        .display_screen {
+            display: flex;
+            height: 50px;
+            width: auto;
+            background-color: #93A392;
+
+            border-color: black;
+            padding: 20px;
+            justify-content: flex-end;
+            align-items: flex-end;
+            box-sizing: border-box;
+            flex-direction: column;
+            font-family: sans-serif;
+            color: black;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Computer's screen-->
+
+    <!-- Computer's Buttons-->
+    <div class="calculator_grid">
+        <div class="display_screen" style="grid-column: span 4;" id="cal_screen">0</div>
+        <button class="calculator_button" id="button_9">7</button>
+        <button class="calculator_button" id="button_8">8</button>
+        <button class="calculator_button" id="button_7">9</button>
+        <button claas="calculator_button" id="button_div">/</button>
+        <button class="calculator_button" id="button_6">4</button>
+        <button class="calculator_button" id="button_5">5</button>
+        <button class="calculator_button" id="button_4">6</button>
+        <button claas="calculator_button" id="button_mul">*</button>
+        <button class="calculator_button" id="button_3">1</button>
+        <button class="calculator_button" id="button_2">2</button>
+        <button class="calculator_button" id="button_1">3</button>
+        <button claas="calculator_button" id="button_add">+</button>
+        <button class="calculator_button" style="grid-column: span 2;" id="button_0">0</button>
+        <button class="calculator_button" id="button_cal">=</button>
+        <button class="calculator_button" id="button_sub">-</button>
+    </div>
+
+    <script>
+        /*
+            Calculation block
+        */
+        // descripton: reverse poland notation converter
+        // parameter: an string using as mathematics expression
+        // output: expression exists in RPN order
+        function RPN() {
+            number = String("");
+
+            for (const ch of expression) {
+                if ("0123456789.".includes(ch)) {
+                    number += ch;
+                }
+                else if ("+-*/".includes(ch)) {
+                    if (number !== "") {
+                        numbers.push(number);
+                        number = "";        // reassign for next number
+                    }
+                    
+                    let prev_prece = operands.length === 0 ? 0 : precedence(operands[operands.length - 1]);
+                    let curr_prece = precedence(ch);
+
+                    if (prev_prece > curr_prece) {
+                        let num1 = Number(numbers.pop());
+                        let num2 = Number(numbers.pop());
+                        let operand = operands.pop();
+
+                        let num3 = evaluate(num1, num2, operand);
+                        alert(num2 + operand + num1 + "=" + num3);
+                        numbers.push(String(num3));
+                    }
+                    //
+                    operands.push(ch);
+                }
+                else {
+                    throw "unexpected token: '" + ch + "' in the expression";
+                }
+            }
+
+            numbers.push(number);
+        }
+        function calculate() {
+            RPN();
+
+            while (numbers.length > 1) {
+                num1 = Number(numbers.pop());
+                num2 = Number(numbers.pop());
+                operand = operands.pop();
+
+                num3 = evaluate(num2, num1, operand);
+                numbers.push(String(num3));
+            }
+
+            if (operands.length > 0) {
+                throw "unexpected token: '" + operands.pop() + "' in the expression";
+            }
+
+            expression = numbers[0];
+            while (numbers.length > 0)
+                numbers.pop();
+        }
+        function evaluate(num1, num2, oper) {
+            switch (oper) {
+                case '+': return num2 + num1;
+                case '-': return num2 - num1;
+                case '*': return num2 * num1;
+                case '/':
+                    if (num2 === 0) {
+                        throw "unable to divide by 0";
+                    }
+                    return num1 / num2;
+            }
+        }
+        // param: ch - operand char
+        // return the precedence in the mathematics expression
+        function precedence(ch) {
+            switch (ch) {
+                case '+': case '-':
+                    return 1;
+                case '*': case '/':
+                    return 2;
+                default:
+                    throw ("unexpected token: '" + ch + "' in the expression");
+            }
+        }
+        // update Calculator Screen
+        function displayCalculatorScreen() {
+            screen = document.getElementById('cal_screen');
+            screen.innerText = expression;
+        }
+        /* Handle input */
+        function handleInput(ch) {
+            if (ch === "=") {
+                calculate();
+            }
+            else {
+                expression += ch;
+            }
+        }
+        /*
+            main handler
+        */
+        let numbers = [];
+        let operands = [];
+        let ans = "";
+        let expression = "";
+
+        const all_buttons = document.querySelectorAll('button');
+
+        all_buttons.forEach(button => {
+            button.addEventListener('click', function (event) {
+                clicked_btn = event.target;
+
+                const val = clicked_btn.innerText;
+                try {
+                    handleInput(val);
+                } catch (message) {
+                    alert(message);
+                    expression = "";
+                }
+
+                displayCalculatorScreen();
+            }
+            )
+        }
+        )
+    </script>
+</body>
+
+</html>
