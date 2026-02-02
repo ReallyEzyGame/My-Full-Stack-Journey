@@ -1,0 +1,387 @@
+<!-- Version 1.0: Complete the project -->
+<!DOCTYPE HTML>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <style>
+        /* Webpage Header */
+        .page-header {
+            font-family: sans-serif;
+            background-color: rgb(124, 124, 194);
+
+            margin: 0px;
+        }
+
+        .page-header.header {
+            display: flex;
+            text-align: center;
+            justify-content: center;
+
+            font-size: 50px;
+            font-weight: bold;
+            color: rgb(113, 193, 113);
+
+        }
+
+        .page-header.content {
+            font-size: 20px;
+            color: rgb(198, 199, 199);
+        }
+
+        /* Body Part*/
+        .sticky-node-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            height: 750px;
+        }
+
+        section.sticky-node-zone {
+            display: flex;
+            background-color: rgb(212, 207, 159);
+        }
+
+        section.note-list {
+            display: flex;
+            background-color: aquamarine;
+
+            font-family: Arial, Helvetica, sans-serif;
+            font-style: italic;
+        }
+
+        /* Table */
+        table {
+            border-collapse: collapse;
+            border: 2px solid rgb(140 140 140);
+            font-size: 1.2rem;
+            font-family: sans-serif;
+            letter-spacing: 1px;
+
+            height: 50px;
+        }
+
+        thead,
+        tfoot {
+            background-color: rgb(228 240 245);
+        }
+
+        th,
+        td {
+            border: 1px solid rgb(160 160 160);
+            height: auto;
+        }
+
+        td:last-of-type {
+            text-align: center;
+        }
+
+        tbody>tr:nth-of-type(even) {
+            background-color: rgb(237 238 242);
+        }
+        tbody>tr:nth-of-type(odd) {
+            background-color: aqua;
+        }
+        tfoot th {
+            text-align: center;
+            width: auto;
+        }
+
+        tfoot td {
+            font-weight: bold;
+        }
+
+        /* Utilize Button*/
+        .hidden {
+            display: none;
+        }
+
+        .button_add {
+            background-color: bisque;
+
+            font-family: sans-serif;
+            font-weight: bold;
+        }
+
+        .fill-form {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            align-items: center;
+
+            border: 1px solid #ccc;
+            padding: 20px;
+            margin: 10px;
+            background: #f9f9f9;
+            height: 150px;
+            width: 200px;
+            font-family: sans-serif;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .fill-form>* {
+            grid-column: 1 / -1;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        #hidden_btn {
+            justify-self: center;
+            padding: 10px 20px;
+            cursor: pointer;
+        }
+
+        section.sticky-note-zone {
+            position: relative;
+            background-color: rgb(212, 207, 159);
+            overflow: hidden;
+            display: block;
+        }
+
+        .stick-note-item {
+            width: 150px;
+            height: 150px;
+            padding: 15px;
+            background-color: #feff9c;
+            box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.1);
+            position: absolute;
+            cursor: move;
+            user-select: none;
+            font-family: 'Comin Sans MS', cursive;
+            word-wrap: break-word;
+        }
+
+        /* Tailer*/
+    </style>
+
+<body>
+    <!-- Webpage's header -->
+    <div class="page-header">
+        <h class="page-header header">Sticky Node</h>
+        <p class="page-header content">
+            Chào các bạn, đây là chương trình giấy nhớ mình viết thử, các chức năng bao gồm thêm xóa các việc cần làm.
+            Các bạn trải nghiệm thử và phản hồi lại giúp mình nha.^___^
+        </p>
+    </div>
+    <!-- Body Part-->
+    <div class="sticky-node-grid">
+        <section class="sticky-note-zone" style="grid-column: span 3;"> FIRST</section>
+        <section class="note-list" style="grid-column: span 3;">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Thứ Tự</th>
+                        <th scope="col">Công Việc</th>
+                    </tr>
+                </thead>
+                <tbody>
+                </tbody>
+            </table>
+        </section>
+        <!-- Button & Utility-->
+        <div>
+            <button style="grid-column: 4;" id="btn_add">Thêm Sự Kiện</button>
+            <button style="grid-column: 5;" id="btn_remove">Xóa Sự Kiện</button>
+        </div>
+        <div class="hidden" id="add_form">
+            <div>
+                <label>Nhập Công Việc: <input type="text" id="input_content" placeholder="Sự Kiện..."></label>
+            </div>
+            <div>
+                <button id="hidden_btn">OK</button>
+            </div>
+        </div>
+        <div class="hidden" id="remove_form">
+            <div>
+                <label>Nhập Số Thứ Tự: <input type="text" id="input_id"></label>
+            </div>
+            <div>
+                <button id="hidden_btn2">OK</button>
+            </div>
+        </div>
+    </div>
+    <!-- Tailer + creidt-->
+    <div>
+        Đây là phần kết thúc của trang Web
+    </div>
+    <script>
+        // sticky node information
+        class StickyNote {
+            static current_id = 0;
+            content = "";
+            id = 0;
+            sticky_node_type = "";
+
+            constructor(_content, _sticky_node_type) {
+                this.id = StickyNote.current_id++;
+                this.content = _content;
+                this.sticky_node_type = _sticky_node_type;
+            }
+            change_color(color) {
+                this.stick_node_type = "sticky-note-" + color;
+            }
+            change_content(text) {
+                this.content = text;
+            }
+        }
+        function handleInput(id) {
+            const tableBody = document.querySelector('table tbody');
+            btn_add = document.getElementById("btn_add");
+            fill_form = document.getElementById("add_form");
+            btn_del = document.getElementById('btn_remove');
+            fill_form2 = document.getElementById('remove_form');
+
+            if (id === "btn_add") {
+                btn_add.classList.add('hidden');
+                fill_form.classList.add('fill-form');
+
+                fill_form.classList.remove('hidden');
+            }
+            else if (id === "hidden_btn") {
+                const content = document.getElementById("input_content").value;
+                var index = StickyNote.current_id++;
+                if (content === "") {
+                    alert("Vui Nhập Thông Tin.");
+                    return;
+                }
+
+                const newRow = `
+                        <tr>
+                            <th scope="row">${index}</th>
+                            <td>${content}</td>
+                        </tr>
+                    `;
+                notes_id.push(index);
+                tableBody.insertAdjacentHTML('beforeend', newRow);
+                document.getElementById("input_content").value = "";
+                createNoteUI(content, index);
+
+                fill_form.classList.add('hidden');
+                btn_add.classList.remove('hidden');
+                fill_form.classList.remove('fill-form');
+            }
+            else if (id === "btn_remove") {
+                btn_del.classList.remove();
+                fill_form2.classList.remove('hidden');
+
+                fill_form2.classList.add('fill-form');
+            }
+            else if (id === "hidden_btn2") {
+                const index = document.getElementById('input_id').value;
+                const rows = tableBody.getElementsByTagName('tr');
+                let found = false;
+
+                for (let i = 0; i < rows.length; ++i) {
+                    if (rows[i].cells[0].textContent === index) {
+                        rows[i].remove();
+                        const noteDelete = document.querySelector(`[data-id="${notes_id[i]}"]`);
+                        noteDelete.remove();
+                        notes_id.splice(i, 1);
+
+                        for (let j = 0; j < rows.length; ++j) {
+                            rows[j].cells[0].textContent = j;
+                        }
+                        found = true;
+                        break;
+                    }
+                }
+
+                if (!found) {
+                    alert("Không tìm thấy số thứ tự!");
+                }
+                document.getElementById('input_id').value = "";
+                btn_del.classList.remove('hidden');
+                fill_form2.classList.remove('fill-form');
+                fill_form2.classList.add('hidden');
+            }
+        }
+        // function
+        function add_note(note) {
+            for (n in sticky_notes) {
+                if (n.id === note.id) {
+                    return;
+                }
+            }
+
+            sticky_notes.push(note);
+        }
+        function find_note(id) {
+            for (n in sticky_notes) {
+                if (n.id === id) {
+                    return n;
+                }
+            }
+
+            return null;
+        }
+        function remove_note(id) {
+            for (i = 0; i < sticky_notes.length; ++i) {
+                if (id === sticky_node[i].id) {
+                    for (j = i + 1; j < sticky_node.length; ++j) {
+                        sticky_node[j - 1] = sticky_notes[j];
+                    }
+                    sticky_notes.pop();
+                    break;
+                }
+            }
+        }
+        function createNoteUI(content, index) {
+            const zone = document.querySelector('.sticky-note-zone');
+            const noteElement = document.createElement(`div`);
+            noteElement.setAttribute('data-id', index);
+
+            noteElement.className = 'stick-note-item';
+            noteElement.textContent = content;
+
+            noteElement.style.top = Math.random() * 200 + 'px';
+            noteElement.style.left = Math.random() * 200 + 'px';
+
+            makeDraggable(noteElement);
+            zone.appendChild(noteElement);
+        }
+        function makeDraggable(element) {
+            let pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
+
+            element.onmousedown = dragMouseDown;
+
+            function dragMouseDown(e) {
+                e.preventDefault();
+
+                pos3 = e.clientX;
+                pos4 = e.clientY;
+
+                document.onmouseup = closeDragElement;
+                document.onmousemove = elementDrag;
+            }
+            function elementDrag(e) {
+                e.preventDefault();
+
+                pos1 = pos3 - e.clientX;
+                pos2 = pos4 - e.clientY;
+                pos3 = e.clientX;
+                pos4 = e.clientY;
+
+                element.style.top = (element.offsetTop - pos2) + 'px';
+                element.style.left = (element.offsetLeft - pos1) + 'px';
+            }
+            function closeDragElement() {
+                document.onmouseup = null;
+                document.onmousemove = null;
+            }
+        }
+        // main part
+        notes_id = [];
+        const all_buttons = document.querySelectorAll('button');
+
+        all_buttons.forEach(button => {
+            button.addEventListener('click', function (event) {
+                clicked_btn = event.target;
+                handleInput(clicked_btn.id);
+            }
+            )
+        })
+    </script>
+</body>
+
+</html>
